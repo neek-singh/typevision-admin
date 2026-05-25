@@ -5,7 +5,7 @@ import { useAuthStore } from '@/store/auth-store';
 import { Shield, Database, Cpu, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 
 export default function SettingsAdminPage() {
-  const { user } = useAuthStore();
+  const { user, profile } = useAuthStore();
   const [dbState, setDbState] = useState<'connected' | 'checking'>('connected');
 
   const checkConnection = () => {
@@ -36,13 +36,13 @@ export default function SettingsAdminPage() {
                 <div className="flex flex-col gap-1">
                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Display Name</label>
                   <span className="text-sm font-bold text-white p-3 bg-white/5 border border-white/5 rounded-xl block">
-                    {user?.display_name || 'System Admin'}
+                    {profile?.display_name || 'System Admin'}
                   </span>
                 </div>
                 <div className="flex flex-col gap-1">
                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Administrative Role</label>
                   <span className="text-sm font-bold text-indigo-400 p-3 bg-white/5 border border-white/5 rounded-xl block">
-                    {user?.role || 'admin'}
+                    {profile?.role || 'admin'}
                   </span>
                 </div>
               </div>
@@ -50,7 +50,7 @@ export default function SettingsAdminPage() {
               <div className="flex flex-col gap-1">
                 <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Email Address</label>
                 <span className="text-sm font-semibold text-slate-300 p-3 bg-white/5 border border-white/5 rounded-xl block font-mono">
-                  {user?.email || 'admin@typingplatform.com'}
+                  {profile?.email || user?.email || 'admin@typingplatform.com'}
                 </span>
               </div>
             </div>

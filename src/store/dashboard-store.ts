@@ -35,6 +35,7 @@ export interface PlatformResult {
   lessons?: {
     title: string;
     language: 'English' | 'Hindi';
+    level?: 'Beginner' | 'Intermediate' | 'Advanced' | string;
   } | null;
 }
 
@@ -308,7 +309,7 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
         .select(`
           id, user_id, wpm, accuracy, mistakes, total_typed, duration, created_at,
           users ( display_name, email ),
-          lessons ( title, language )
+          lessons ( title, language, level )
         `)
         .order('created_at', { ascending: false });
 
