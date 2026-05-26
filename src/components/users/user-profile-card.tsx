@@ -20,7 +20,7 @@ export default function UserProfileCard({
   avgAccuracy,
   lessonsCompleted,
 }: UserProfileCardProps) {
-  const { blockUser, deleteUser } = useDashboardStore();
+  const { blockUser, deleteUser, updateSubscription } = useDashboardStore();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -79,6 +79,12 @@ export default function UserProfileCard({
             <span className="text-white font-mono">{user.email}</span>
           </div>
           <div className="flex justify-between">
+            <span className="text-slate-500">Subscription Plan</span>
+            <span className="text-white capitalize font-bold">
+              {user.subscription_plan || 'Free Practice'}
+            </span>
+          </div>
+          <div className="flex justify-between">
             <span className="text-slate-500">Member Since</span>
             <span className="text-white">
               {new Date(user.created_at).toLocaleDateString(undefined, {
@@ -120,6 +126,27 @@ export default function UserProfileCard({
             >
               <Trash2 className="h-4 w-4" /> Delete Student Account
             </button>
+
+            {/* Subscription Management */}
+            <div className="pt-4 border-t border-white/5 space-y-2">
+              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                Manage Subscription Plan
+              </label>
+              <select
+                value={user.subscription_plan || 'Free Practice'}
+                onChange={async (e) => {
+                  setLoading(true);
+                  await updateSubscription(user.id, e.target.value);
+                  setLoading(false);
+                }}
+                disabled={loading}
+                className="w-full rounded-xl bg-slate-950 border border-white/10 px-3.5 py-2 text-xs font-semibold text-white focus:outline-none focus:border-cyan-500 transition-colors"
+              >
+                <option value="Free Practice">Free Practice</option>
+                <option value="Daily Explorer">Daily Explorer</option>
+                <option value="Elite Typist">Elite Typist</option>
+              </select>
+            </div>
           </div>
         )}
       </div>

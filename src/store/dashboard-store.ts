@@ -7,6 +7,8 @@ export interface PlatformUser {
   email: string;
   role: string;
   created_at: string;
+  subscription_plan?: string | null;
+  subscription_status?: string | null;
   is_blocked?: boolean; // UI status mapping
 }
 
@@ -15,6 +17,7 @@ export interface PlatformLesson {
   title: string;
   language: 'English' | 'Hindi';
   level: 'Beginner' | 'Intermediate' | 'Advanced';
+  type: 'theory' | 'practical';
   content: string;
   created_at?: string;
 }
@@ -103,6 +106,7 @@ interface DashboardState {
   fetchSystemErrors: () => Promise<void>;
   blockUser: (userId: string, blocked: boolean) => Promise<{ error: any }>;
   deleteUser: (userId: string) => Promise<{ error: any }>;
+  updateSubscription: (userId: string, plan: string, status?: string | null) => Promise<{ error: any }>;
   createLesson: (lesson: Omit<PlatformLesson, 'id'>) => Promise<{ data: PlatformLesson | null; error: any }>;
   updateLesson: (id: string, lesson: Partial<PlatformLesson>) => Promise<{ data: PlatformLesson | null; error: any }>;
   deleteLesson: (id: string) => Promise<{ error: any }>;
@@ -380,6 +384,26 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
 
       if (!error) {
         const nextUsers = get().users.filter((u) => u.id !== userId);
+        set({ users: nextUsers });
+        setCachedData('typing_users', nextUsers);
+      }
+      return { error };
+    } catch (err: any) {
+      return { error: err };
+    }
+  },
+
+  updateSubscription: async (userId, plan, status = 'active') => {
+    try {
+      const { error } = await supabase
+        .from('users')
+        .update({ subscription_plan: plan, subscription_status: status })
+        .eq('id', userId);
+
+      if (!error) {
+        const nextUsers = get().users.map((u) => 
+          u.id === userId ? { ...u, subscription_plan: plan, subscription_status: status } : u
+        );
         set({ users: nextUsers });
         setCachedData('typing_users', nextUsers);
       }

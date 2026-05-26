@@ -17,6 +17,7 @@ export default function LessonForm({ initialData, isEdit = false }: LessonFormPr
   const [title, setTitle] = useState(initialData?.title || '');
   const [language, setLanguage] = useState<'English' | 'Hindi'>(initialData?.language || 'English');
   const [level, setLevel] = useState<'Beginner' | 'Intermediate' | 'Advanced'>(initialData?.level || 'Beginner');
+  const [type, setType] = useState<'theory' | 'practical'>(initialData?.type || 'practical');
   const [content, setContent] = useState(initialData?.content || '');
 
   const [loading, setLoading] = useState(false);
@@ -45,6 +46,7 @@ export default function LessonForm({ initialData, isEdit = false }: LessonFormPr
           title,
           language,
           level,
+          type,
           content,
         });
         if (err) throw err;
@@ -53,6 +55,7 @@ export default function LessonForm({ initialData, isEdit = false }: LessonFormPr
           title,
           language,
           level,
+          type,
           content,
         });
         if (err) throw err;
@@ -106,7 +109,20 @@ export default function LessonForm({ initialData, isEdit = false }: LessonFormPr
         </div>
 
         {/* Dropdowns group */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* Lesson Type Selection */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Lesson Type</label>
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value as any)}
+              className="w-full px-4 py-2.5 text-sm bg-slate-900/60 border border-white/10 rounded-xl text-white focus:outline-none focus:border-cyan-400 transition"
+            >
+              <option value="practical">Practical (Typing Drill)</option>
+              <option value="theory">Theory (Reading Block)</option>
+            </select>
+          </div>
+
           {/* Language selection */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Keyboard Language</label>
@@ -137,17 +153,21 @@ export default function LessonForm({ initialData, isEdit = false }: LessonFormPr
 
         {/* Content Practice Text */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Typing Drill Characters / Content</label>
+          <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            {type === 'theory' ? 'Theory Paragraph / Content' : 'Typing Drill Characters / Content'}
+          </label>
           <textarea
             required
             rows={6}
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="Type or paste the exact practice keys/sentences here..."
+            placeholder={type === 'theory' ? 'Type or paste the theory content paragraph here...' : 'Type or paste the exact practice keys/sentences here...'}
             className="w-full px-4 py-2.5 text-sm bg-slate-900/60 border border-white/10 rounded-xl text-white placeholder-slate-500 font-mono focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition"
           />
           <p className="text-[10px] text-slate-500 font-semibold mt-0.5">
-            Make sure to use correct characters. Students will need to type this sequence precisely character-by-character.
+            {type === 'theory' 
+              ? 'Make sure to format it cleanly. Students will read this theory content paragraph in their learning module.' 
+              : 'Make sure to use correct characters. Students will need to type this sequence precisely character-by-character.'}
           </p>
         </div>
       </div>
@@ -159,7 +179,7 @@ export default function LessonForm({ initialData, isEdit = false }: LessonFormPr
           disabled={loading}
           className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 disabled:opacity-50 transition flex items-center justify-center gap-2"
         >
-          {loading ? 'Saving Changes...' : isEdit ? 'Update Exercise Data' : 'Publish Typing Exercise'}
+          {loading ? 'Saving Changes...' : isEdit ? 'Update Exercise Data' : type === 'theory' ? 'Publish Theory Block' : 'Publish Typing Exercise'}
         </button>
 
         <button

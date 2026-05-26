@@ -82,6 +82,7 @@ export default function UsersTable({ users }: UsersTableProps) {
                 <th className="py-4 px-6">User Profile</th>
                 <th className="py-4 px-6">Email Address</th>
                 <th className="py-4 px-6">Role / Status</th>
+                <th className="py-4 px-6">Subscription</th>
                 <th className="py-4 px-6">Created On</th>
                 <th className="py-4 px-6 text-right">Actions</th>
               </tr>
@@ -89,7 +90,7 @@ export default function UsersTable({ users }: UsersTableProps) {
             <tbody className="divide-y divide-white/5">
               {filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-12 text-center text-slate-500 font-semibold">
+                  <td colSpan={6} className="py-12 text-center text-slate-500 font-semibold">
                     No users match search or filter query.
                   </td>
                 </tr>
@@ -122,6 +123,30 @@ export default function UsersTable({ users }: UsersTableProps) {
                           <CheckCircle2 className="h-3 w-3" /> Student
                         </span>
                       )}
+                    </td>
+                    <td className="py-4 px-6">
+                      {(() => {
+                        const plan = (user.subscription_plan || 'Free Practice').toLowerCase();
+                        if (plan === 'elite typist') {
+                          return (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                              Elite
+                            </span>
+                          );
+                        } else if (plan === 'daily explorer') {
+                          return (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                              Explorer
+                            </span>
+                          );
+                        } else {
+                          return (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-500/10 text-slate-400 border border-slate-500/20">
+                              Free
+                            </span>
+                          );
+                        }
+                      })()}
                     </td>
                     <td className="py-4 px-6 text-slate-400">
                       {new Date(user.created_at).toLocaleDateString(undefined, {
